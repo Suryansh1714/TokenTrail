@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Workspace — TokenTrail</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script>
+      if (localStorage.getItem("tt_theme") === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
+  </head>
+  <body>
+    <div class="auth-wrap">
+      <div class="auth-box">
+        <div class="brand-row">
+          <div class="brand-badge">TT</div>
+          <div>
+            <div class="brand-title">TokenTrail</div>
+            <div class="brand-sub">Node.js LLM FinOps &amp; Indian PII Guard</div>
+          </div>
+        </div>
+
+        <div id="setup-warning" class="alert alert-amber hidden">
+          <strong>Supabase credentials missing:</strong> Add <code>SUPABASE_URL</code> and
+          <code>SUPABASE_ANON_KEY</code> to <code>.env.local</code> first.
+        </div>
+
+        <div class="card auth-card">
+          <div id="signup-form-wrap">
+            <h1>Create your workspace</h1>
+            <p class="lead">
+              Each workspace gets isolated Row-Level Security and an API gateway key.
+            </p>
+
+            <form id="signup-form">
+              <div class="field">
+                <label for="workspace_name">Team / startup name</label>
+                <input
+                  id="workspace_name"
+                  type="text"
+                  required
+                  class="input"
+                  placeholder="KitePay India"
+                />
+              </div>
+
+              <div class="field">
+                <label for="email">Work email</label>
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  class="input"
+                  placeholder="founder@startup.in"
+                />
+              </div>
+
+              <div class="field">
+                <label for="password">Password</label>
+                <input
+                  id="password"
+                  type="password"
+                  minlength="6"
+                  required
+                  class="input"
+                  placeholder="At least 6 characters"
+                />
+              </div>
+
+              <div id="signup-error" class="alert alert-rose hidden" style="margin-bottom: 14px"></div>
+
+              <button id="signup-btn" type="submit" class="btn btn-primary btn-full">
+                Create workspace →
+              </button>
+            </form>
+
+            <p class="page-sub" style="text-align: center; margin-top: 16px">
+              Already have a workspace?
+              <a href="/login" style="font-weight: 600; text-decoration: underline">Sign in</a>
+            </p>
+          </div>
+
+          <div id="verify-notice" class="hidden" style="text-align: center; padding: 12px 0">
+            <h1 style="margin-bottom: 8px">Check your email</h1>
+            <p class="page-sub" id="verify-msg"></p>
+            <a href="/login" class="btn btn-outline" style="margin-top: 16px">Back to sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      fetch("/api/health")
+        .then((r) => r.json())
+        .then((d) => {
+          if (!d.supabase_configured) {
+            document.getElementById("setup-warning").classList.remove("hidden");
+          }
+        })
+        .catch(() => {});
+
+      document.getElementById("signup-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("signup-error");
+        const btn = document.getElementById("signup-btn");
+        errBox.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Creating workspace...";
+
+        try {
+          const email = document.getElementById("email").value;
+          const res = await fetch("/api/auth/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              workspace_name: document.getElementById("workspace_name").value,
+              email,
+              password: document.getElementById("password").value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errBox.textContent = data.error || "Sign up failed";
+            errBox.classList.remove("hidden");
+          } else if (data.authenticated) {
+            window.location.href = "/";
+          } else {
+            document.getElementById("signup-form-wrap").classList.add("hidden");
+            document.getElementById("verify-msg").textContent =
+              `We sent a confirmation link to ${email}. Confirm your email then sign in.`;
+            document.getElementById("verify-notice").classList.remove("hidden");
+          }
+        } catch {
+          errBox.textContent = "Network error creating workspace.";
+          errBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Create workspace →";
+        }
+      });
+    </script>
+  </body>
+</html>

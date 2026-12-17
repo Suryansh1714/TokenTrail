@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TokenTrail — LLM FinOps &amp; Indian PII Guard</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script>
+      if (localStorage.getItem("tt_theme") === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-head">
+          <div class="brand-badge">TT</div>
+          <div style="min-width: 0">
+            <div class="brand-title">TokenTrail</div>
+            <div id="sidebar-workspace" class="brand-sub" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
+              Loading...
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav" id="sidebar-nav">
+          <button class="nav-link active" data-route="/">Overview</button>
+          <button class="nav-link" data-route="/logs">Logs &amp; PII Audit</button>
+          <button class="nav-link" data-route="/playground">Playground &amp; SDK</button>
+          <button class="nav-link" data-route="/insights">AI Insights</button>
+          <button class="nav-link" data-route="/settings">Settings &amp; Pricing</button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div id="sidebar-email" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></div>
+          <button id="logout-btn" class="btn btn-outline" type="button">Sign out</button>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button id="mobile-menu-btn" class="btn btn-outline mobile-menu-btn" type="button">
+              Menu
+            </button>
+            <span id="topbar-title">Overview</span>
+          </div>
+
+          <div class="topbar-right">
+            <div class="segmented" role="group" aria-label="Currency switcher">
+              <button id="cur-inr" class="active" type="button">₹ INR</button>
+              <button id="cur-usd" type="button">$ USD</button>
+            </div>
+            <button id="theme-toggle" class="btn btn-outline" type="button">
+              Dark mode
+            </button>
+          </div>
+        </header>
+
+        <main id="app-content" class="content">
+          <div id="env-banner" class="alert alert-amber hidden">
+            <strong>Supabase credentials are missing:</strong> Add
+            <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>,
+            <code>SUPABASE_SERVICE_ROLE_KEY</code>, and <code>GEMINI_API_KEY</code> in
+            <code>.env.local</code>, and run
+            <code>supabase/migrations/0001_initial_schema.sql</code> in Supabase SQL Editor.
+          </div>
+          <div id="view-root"></div>
+        </main>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

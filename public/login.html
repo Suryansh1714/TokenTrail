@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in — TokenTrail</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script>
+      if (localStorage.getItem("tt_theme") === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
+  </head>
+  <body>
+    <div class="auth-wrap">
+      <div class="auth-box">
+        <div class="brand-row">
+          <div class="brand-badge">TT</div>
+          <div>
+            <div class="brand-title">TokenTrail</div>
+            <div class="brand-sub">Node.js LLM FinOps &amp; Indian PII Guard</div>
+          </div>
+        </div>
+
+        <div id="setup-warning" class="alert alert-amber hidden">
+          <strong>Supabase credentials missing:</strong> Add <code>SUPABASE_URL</code> and
+          <code>SUPABASE_ANON_KEY</code> to <code>.env.local</code> to sign in.
+        </div>
+
+        <div class="card auth-card">
+          <h1>Sign in to your workspace</h1>
+          <p class="lead">
+            Track spend by team &amp; workflow, and guard prompts before they leave.
+          </p>
+
+          <form id="login-form">
+            <div class="field">
+              <label for="email">Work email</label>
+              <input
+                id="email"
+                type="email"
+                required
+                class="input"
+                placeholder="founder@startup.in"
+              />
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                required
+                class="input"
+                placeholder="••••••••"
+              />
+            </div>
+
+            <div id="login-error" class="alert alert-rose hidden" style="margin-bottom: 14px"></div>
+
+            <button id="login-btn" type="submit" class="btn btn-primary btn-full">
+              Sign in →
+            </button>
+          </form>
+
+          <p class="page-sub" style="text-align: center; margin-top: 16px">
+            New team?
+            <a href="/signup" style="font-weight: 600; text-decoration: underline">
+              Create a workspace
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      fetch("/api/health")
+        .then((r) => r.json())
+        .then((d) => {
+          if (!d.supabase_configured) {
+            document.getElementById("setup-warning").classList.remove("hidden");
+          }
+        })
+        .catch(() => {});
+
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("login-error");
+        const btn = document.getElementById("login-btn");
+        errBox.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+
+        try {
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: document.getElementById("email").value,
+              password: document.getElementById("password").value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errBox.textContent = data.error || "Sign in failed";
+            errBox.classList.remove("hidden");
+          } else {
+            const params = new URLSearchParams(window.location.search);
+            const next = params.get("next");
+            window.location.href = next && next.startsWith("/") ? next : "/";
+          }
+        } catch {
+          errBox.textContent = "Network error signing in.";
+          errBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign in →";
+        }
+      });
+    </script>
+  </body>
+</html>
