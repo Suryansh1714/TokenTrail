@@ -8,7 +8,7 @@ TokenTrail gives engineering and product teams a single lightweight API gateway 
 
 ## Live Deployment
 
-- **Live URL**: `[Add your Vercel deployment URL here, e.g. https://tokentrail.vercel.app]`
+- **Live URL**: [https://tokentrail-ebon.vercel.app](https://tokentrail-ebon.vercel.app)
 
 ---
 
